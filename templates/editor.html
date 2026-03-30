@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="editor-layout">
+  <div class="panel editor-panel">
+    <div class="editor-meta">
+      <div>
+        <a class="back-link" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+        <p class="eyebrow">Owner: {{ document["owner_name"] }}</p>
+      </div>
+      {% if current_user["id"] == document["owner_id"] %}
+        <span class="doc-tag">You own this</span>
+      {% else %}
+        <span class="doc-tag alt">Shared with you</span>
+      {% endif %}
+    </div>
+
+    <form method="post" action="{{ url_for('save_document', doc_id=document['id']) }}" class="form-stack">
+      <input class="title-input" name="title" value="{{ document['title'] }}" aria-label="Document title">
+
+      <div class="toolbar" data-toolbar>
+        <button type="button" onclick="formatDoc('bold')"><strong>B</strong></button>
+        <button type="button" onclick="formatDoc('italic')"><em>I</em></button>
+        <button type="button" onclick="formatDoc('underline')"><u>U</u></button>
+        <button type="button" onclick="setBlock('H1')">H1</button>
+        <button type="button" onclick="setBlock('H2')">H2</button>
+        <button type="button" onclick="formatDoc('insertUnorderedList')">Bullets</button>
+        <button type="button" onclick="formatDoc('insertOrderedList')">Numbers</button>
+      </div>
+
+      <div id="editor" class="editor-surface" contenteditable="true">{{ document["content"]|safe }}</div>
+      <input type="hidden" name="content" id="content-input">
+      <button type="submit" onclick="syncEditorContent()">Save document</button>
+    </form>
+  </div>
+
+  <aside class="sidebar-stack">
+    {% if current_user["id"] == document["owner_id"] %}
+      <section class="panel form-stack">
+        <h2>Share access</h2>
+        <form method="post" action="{{ url_for('share_document_route', doc_id=document['id']) }}">
+          <label for="target_user_id">Share with</label>
+          <select id="target_user_id" name="target_user_id" required>
+            <option value="">Choose a user</option>
+            {% for user in users %}
+              <option value="{{ user['id'] }}">{{ user["name"] }} ({{ user["email"] }})</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Grant access</button>
+        </form>
+
+        <div>
+          <h3>People with access</h3>
+          {% if collaborators %}
+            <ul class="simple-list">
+              {% for person in collaborators %}
+                <li>{{ person["name"] }} ({{ person["email"] }})</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">Only you can access this document right now.</p>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="panel form-stack">
+      <h2>Import into this draft</h2>
+      <p class="muted">Append a .txt or .md file into the current document.</p>
+      <form method="post" action="{{ url_for('import_into_document', doc_id=document['id']) }}" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".txt,.md" required>
+        <button type="submit">Append imported content</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Document details</h2>
+      <ul class="simple-list">
+        <li>Created: {{ document["created_at"] }}</li>
+        <li>Last saved: {{ document["updated_at"] }}</li>
+        <li>Supported import types: {{ supported_uploads }}</li>
+      </ul>
+    </section>
+  </aside>
+</section>
+{% endblock %}

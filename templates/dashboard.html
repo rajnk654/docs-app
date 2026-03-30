@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard-grid">
+  <div class="panel form-stack">
+    <h2>Create a document</h2>
+    <form method="post" action="{{ url_for('create_document_route') }}">
+      <label for="title">Title</label>
+      <input id="title" name="title" placeholder="Quarterly planning notes">
+      <button type="submit">Create new document</button>
+    </form>
+  </div>
+
+  <div class="panel form-stack">
+    <h2>Import a file</h2>
+    <p class="muted">Supported file types: {{ supported_uploads }}</p>
+    <form method="post" action="{{ url_for('import_document') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".txt,.md" required>
+      <button type="submit">Import as new document</button>
+    </form>
+  </div>
+</section>
+
+<section class="doc-grid">
+  <div class="panel">
+    <div class="section-heading">
+      <h2>Owned by you</h2>
+      <span class="badge">{{ owned_docs|length }}</span>
+    </div>
+    {% if owned_docs %}
+      <div class="doc-list">
+        {% for doc in owned_docs %}
+          <a class="doc-card" href="{{ url_for('open_document', doc_id=doc['id']) }}">
+            <span class="doc-tag">Owner</span>
+            <strong>{{ doc["title"] }}</strong>
+            <span class="muted">Updated {{ doc["updated_at"] }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">No documents yet. Create one or import a file to get started.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="section-heading">
+      <h2>Shared with you</h2>
+      <span class="badge">{{ shared_docs|length }}</span>
+    </div>
+    {% if shared_docs %}
+      <div class="doc-list">
+        {% for doc in shared_docs %}
+          <a class="doc-card shared" href="{{ url_for('open_document', doc_id=doc['id']) }}">
+            <span class="doc-tag alt">Shared</span>
+            <strong>{{ doc["title"] }}</strong>
+            <span class="muted">Owner: {{ doc["owner_name"] }}</span>
+            <span class="muted">Updated {{ doc["updated_at"] }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Nothing has been shared with you yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

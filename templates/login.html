@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Collaborative writing demo</p>
+    <h1>Lightweight docs for faster shared work</h1>
+    <p class="lede">
+      Choose a seeded user to simulate ownership, sharing, and reopening documents across sessions.
+    </p>
+  </div>
+
+  <form class="panel form-stack" method="post" action="{{ url_for('home') }}">
+    <label for="user_id">Demo account</label>
+    <select id="user_id" name="user_id" required>
+      <option value="">Select a user</option>
+      {% for user in users %}
+        <option value="{{ user['id'] }}">{{ user["name"] }} ({{ user["email"] }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Enter workspace</button>
+  </form>
+</section>
+{% endblock %}
